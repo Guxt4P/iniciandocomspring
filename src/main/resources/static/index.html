@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autenticar</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #0f0f12;
+    }
+
+    #canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    #canvas-container canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 90%;
+      max-width: 380px;
+      padding: 40px 30px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    h1 {
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    p.subtitle {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    input:focus {
+      border-color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      border-radius: 12px;
+      border: none;
+      background: #ffffff;
+      color: #111111;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #erro {
+      color: #ff6b6b;
+      font-size: 13px;
+      margin-top: 16px;
+      background: rgba(255, 107, 107, 0.15);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      padding: 10px;
+      border-radius: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background Animado -->
+<div id="canvas-container"></div>
+
+<!-- Formulario Principal -->
+<main class="card">
+  <h1>Autenticar</h1>
+  <p class="subtitle">Digite seus dados para continuar</p>
+
+  <form id="auth-form" onsubmit="Autenticar(event)">
+    <div class="input-group">
+      <input id="nome" type="text" placeholder="Nome" required autocomplete="name" />
+    </div>
+
+    <div class="input-group">
+      <input id="email" type="email" placeholder="E-mail" required autocomplete="email" />
+    </div>
+
+    <button type="submit" id="btn-entrar">Entrar</button>
+  </form>
+
+  <p id="erro" role="alert"></p>
+</main>
+
+<!-- OGL WebGL Shader -->
+<script type="module">
+  import { Renderer, Program, Mesh, Color, Triangle } from 'https://cdn.jsdelivr.net/npm/ogl@0.0.116/+esm';
+
+  const vertexShader = `
+    attribute vec2 uv;
+    attribute vec2 position;
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = vec4(position, 0, 1);
+    }
+  `;
+
+  const fragmentShader = `
+    precision highp float;
+    uniform float uTime;
+    uniform vec3 uColor;
+    uniform vec3 uResolution;
+    uniform vec2 uMouse;
+    uniform float uAmplitude;
+    uniform float uSpeed;
+    varying vec2 vUv;
+
+    void main() {
+      float mr = min(uResolution.x, uResolution.y);
+      vec2 uv = (vUv.xy * 2.0 - 1.0) * uResolution.xy / mr;
+      uv += (uMouse - vec2(0.5)) * uAmplitude;
+
+      float d = -uTime * 0.5 * uSpeed;
+      float a = 0.0;
+      for (float i = 0.0; i < 8.0; ++i) {
+        a += cos(i - d - a * uv.x);
+        d += sin(uv.y * i + a);
+      }
+      d += uTime * 0.5 * uSpeed;
+      vec3 col = vec3(cos(uv * vec2(d, a)) * 0.6 + 0.4, cos(a + d) * 0.5 + 0.5);
+      col = cos(col * cos(vec3(d, a, 2.5)) * 0.5 + 0.5) * uColor;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  const container = document.getElementById('canvas-container');
+  const renderer = new Renderer();
+  const gl = renderer.gl;
+  gl.clearColor(1, 1, 1, 1);
+
+  let program;
+
+  function resize() {
+    renderer.setSize(container.offsetWidth, container.offsetHeight);
+    if (program) {
+      program.uniforms.uResolution.value = new Color(
+        gl.canvas.width,
+        gl.canvas.height,
+        gl.canvas.width / gl.canvas.height
+      );
+    }
+  }
+  window.addEventListener('resize', resize, false);
+
+  const geometry = new Triangle(gl);
+  program = new Program(gl, {
+    vertex: vertexShader,
+    fragment: fragmentShader,
+    uniforms: {
+      uTime: { value: 0 },
+      uColor: { value: new Color(0.4, 0.2, 0.7) },
+      uResolution: { value: new Color() },
+      uMouse: { value: new Float32Array([0.5, 0.5]) },
+      uAmplitude: { value: 0.15 },
+      uSpeed: { value: 0.8 }
+    }
+  });
+
+  resize();
+  const mesh = new Mesh(gl, { geometry, program });
+  container.appendChild(gl.canvas);
+
+  function update(t) {
+    requestAnimationFrame(update);
+    program.uniforms.uTime.value = t * 0.001;
+    renderer.render({ scene: mesh });
+  }
+  requestAnimationFrame(update);
+
+  container.addEventListener('mousemove', (e) => {
+    const rect = container.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = 1.0 - (e.clientY - rect.top) / rect.height;
+    program.uniforms.uMouse.value[0] = x;
+    program.uniforms.uMouse.value[1] = y;
+  });
+</script>
+
+<!-- Requisicao do Formulario -->
+<script>
+  async function Autenticar(event) {
+    event.preventDefault();
+
+    const nome = document.getElementById("nome").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const erro = document.getElementById("erro");
+    const btn = document.getElementById("btn-entrar");
+
+    erro.style.display = "none";
+    btn.disabled = true;
+    btn.textContent = "Autenticando...";
+
+    try {
+      const response = await fetch("http://localhost:3000/helloworld/autenticar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ nome, email })
+      });
+
+      if (response.ok) {
+        window.location.href = "/home.html";
+      } else {
+        const texto = await response.text();
+        erro.textContent = texto || "Erro ao realizar autenticação.";
+        erro.style.display = "block";
+      }
+    } catch (err) {
+      erro.textContent = "Erro de conexão com o servidor.";
+      erro.style.display = "block";
+      console.error(err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Entrar";
+    }
+  }
+</script>
+</body>
+</html>

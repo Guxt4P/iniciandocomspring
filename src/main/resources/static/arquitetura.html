@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudos - Arquitetura de Software</title>
+
+    <style>
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+          width: 100vw;
+          min-height: 100vh;
+          background-color: #050508;
+          color: #ffffff;
+          overflow-x: hidden;
+        }
+
+        #prism-container {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 0;
+          pointer-events: auto;
+        }
+
+        .wrapper {
+          position: relative;
+          z-index: 1;
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 40px 20px 80px;
+          pointer-events: none;
+        }
+
+        .interactive-element {
+          pointer-events: auto;
+        }
+
+        header {
+          text-align: center;
+          margin-bottom: 50px;
+        }
+
+        .badge {
+          display: inline-block;
+          padding: 6px 16px;
+          background: rgba(82, 39, 255, 0.25);
+          border: 1px solid rgba(163, 137, 255, 0.5);
+          border-radius: 20px;
+          font-size: 13px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+          margin-bottom: 16px;
+          color: #a389ff;
+        }
+
+        h1 {
+          font-size: 38px;
+          font-weight: 800;
+          margin-bottom: 12px;
+          letter-spacing: -1px;
+          color: #ffffff;
+          text-shadow: 0 0 20px rgba(82, 39, 255, 0.6);
+        }
+
+        p.subtitle {
+          color: rgba(220, 215, 255, 0.85);
+          font-size: 18px;
+        }
+
+        .nav-links {
+          display: flex;
+          justify-content: center;
+          gap: 12px;
+          margin-top: 24px;
+          flex-wrap: wrap;
+        }
+
+        .nav-btn {
+          padding: 8px 16px;
+          background: rgba(82, 39, 255, 0.25);
+          border: 1px solid rgba(163, 137, 255, 0.35);
+          border-radius: 12px;
+          color: #ffffff;
+          text-decoration: none;
+          font-size: 14px;
+          font-weight: 500;
+          transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+          background: rgba(163, 137, 255, 0.3);
+          border-color: #a389ff;
+          color: #ffffff;
+          transform: translateY(-2px);
+        }
+
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+          gap: 24px;
+          margin-top: 30px;
+        }
+
+        .card {
+          background: rgba(10, 10, 25, 0.65);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border-radius: 20px;
+          border: 1px solid rgba(163, 137, 255, 0.25);
+          padding: 28px;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+          transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card:hover {
+          transform: translateY(-4px);
+          border-color: rgba(163, 137, 255, 0.6);
+        }
+
+        .card-tag {
+          font-size: 12px;
+          font-weight: 700;
+          color: #a389ff;
+          text-transform: uppercase;
+          letter-spacing: 0.8px;
+          margin-bottom: 8px;
+          display: block;
+        }
+
+        .card h2 {
+          font-size: 20px;
+          margin-bottom: 12px;
+          color: #ffffff;
+        }
+
+        .card p {
+          color: rgba(220, 220, 245, 0.85);
+          font-size: 14px;
+          line-height: 1.6;
+          margin-bottom: 16px;
+        }
+
+        ul.explain-list {
+          list-style: none;
+          margin-bottom: 16px;
+        }
+
+        ul.explain-list li {
+          font-size: 13px;
+          color: rgba(220, 220, 245, 0.9);
+          margin-bottom: 8px;
+          padding-left: 18px;
+          position: relative;
+        }
+
+        ul.explain-list li::before {
+          content: "•";
+          color: #a389ff;
+          position: absolute;
+          left: 0;
+          font-weight: bold;
+        }
+
+        pre {
+          background: rgba(4, 4, 15, 0.85);
+          padding: 14px;
+          border-radius: 10px;
+          border: 1px solid rgba(163, 137, 255, 0.2);
+          overflow-x: auto;
+          font-family: "Fira Code", Consolas, monospace;
+          font-size: 12px;
+          color: #e2e8f0;
+          line-height: 1.5;
+        }
+
+        code .kw { color: #ff79c6; }
+        code .ann { color: #a389ff; }
+        code .str { color: #80ffa8; }
+        code .com { color: #7388b0; }
+    </style>
+</head>
+<body>
+
+<!-- Background WebGL Prism -->
+<div id="prism-container"></div>
+
+<!-- Wrapper de Conteudo -->
+<div class="wrapper">
+    <header class="interactive-element">
+        <span class="badge">Apresentação Didática</span>
+        <h1>Arquitetura de Software</h1>
+        <p class="subtitle">Conceitos fundamentais, padrões de projeto e estrutura no Spring Boot</p>
+
+        <nav class="nav-links">
+            <a href="/home.html" class="nav-btn">← Voltar para Home</a>
+            <a href="#conceito" class="nav-btn">O que é?</a>
+            <a href="#mvc" class="nav-btn">Padrão MVC</a>
+            <a href="#camadas" class="nav-btn">Camadas</a>
+            <a href="#estilos" class="nav-btn">Monólito x Microsserviços</a>
+            <a href="#qualidade" class="nav-btn">Atributos de Qualidade</a>
+        </nav>
+    </header>
+
+    <div class="grid interactive-element">
+
+        <!-- 1. O que é Arquitetura -->
+        <article id="conceito" class="card">
+            <span class="card-tag">Conceito Base</span>
+            <h2>1. O que é Arquitetura de Software?</h2>
+            <p>A arquitetura de software é a planta estrutural de um sistema. Ela define como os componentes interagem, suas responsabilidades e as decisões de alto nível que são difíceis de mudar no futuro.</p>
+            <ul class="explain-list">
+                <li><strong>Objetivo:</strong> Reduzir a complexidade, garantir fácil manutenção e permitir o crescimento sustentável do projeto.</li>
+                <li><strong>Analogia:</strong> Assim como na engenharia civil, a arquitetura garante que a fundação e a estrutura do prédio suportem novos andares.</li>
+            </ul>
+        </article>
+
+        <!-- 2. Padrão MVC -->
+        <article id="mvc" class="card">
+            <span class="card-tag">Padrão de Projeto</span>
+            <h2>2. Padrão MVC (Model-View-Controller)</h2>
+            <p>Organiza o código em 3 camadas principais com responsabilidades bem definidas:</p>
+            <ul class="explain-list">
+                <li><strong>Model (Modelo):</strong> Representa os dados e regras de negócio (ex: classe <code>User</code> e <code>HelloWorldService</code>).</li>
+                <li><strong>View (Visão):</strong> A interface com o usuário (ex: nossos arquivos <code>home.html</code> e <code>index.html</code>).</li>
+                <li><strong>Controller (Controlador):</strong> Intermedia as requisições HTTP do usuário com os dados (ex: <code>HelloWorldController</code>).</li>
+            </ul>
+            <pre><code><span class="com">// Exemplo no Spring Boot: Controller recebe requisições</span>
+<span class="ann">@RestController</span>
+<span class="kw">public class</span> HelloWorldController {
+    <span class="ann">@Autowired</span>
+    <span class="kw">private</span> HelloWorldService service;
+}</code></pre>
+        </article>
+
+        <!-- 3. Arquitetura em Camadas -->
+        <article id="camadas" class="card">
+            <span class="card-tag">Estruturação</span>
+            <h2>3. Arquitetura em Camadas (Layered)</h2>
+            <p>Divisão hierárquica onde cada camada tem papel específico e consome apenas a camada imediatamente abaixo:</p>
+            <ul class="explain-list">
+                <li><strong>Apresentação (Controller):</strong> Trata requisições HTTP, rotas e respostas ao cliente.</li>
+                <li><strong>Negócio (Service):</strong> Executa validações, cálculos e regras da aplicação.</li>
+                <li><strong>Persistência / Dados (Repository/Domain):</strong> Comunicação com o banco de dados e modelos da aplicação.</li>
+            </ul>
+        </article>
+
+        <!-- 4. Monólito vs Microsserviços -->
+        <article id="estilos" class="card">
+            <span class="card-tag">Estilos Arquiteturais</span>
+            <h2>4. Monólito vs. Microsserviços</h2>
+            <p>Compara abordagens de implantação de sistemas:</p>
+            <ul class="explain-list">
+                <li><strong>Monólito:</strong> Toda a aplicação roda em um único bloco/executável (como o nosso projeto de estudos). É fácil de construir e testar no início.</li>
+                <li><strong>Microsserviços:</strong> A aplicação é dividida em vários pequenos serviços independentes que se comunicam via APIs HTTP/REST ou mensageria. Ideal para aplicações gigantes de alta escala.</li>
+            </ul>
+        </article>
+
+        <!-- 5. Atributos de Qualidade -->
+        <article id="qualidade" class="card">
+            <span class="card-tag">Requisitos Não-Funcionais</span>
+            <h2>5. Atributos de Qualidade (NFRs)</h2>
+            <p>Uma boa arquitetura busca atender aos pilares essenciais do software:</p>
+            <ul class="explain-list">
+                <li><strong>Manutenibilidade:</strong> Código limpo, desacoplado e fácil de alterar.</li>
+                <li><strong>Escalabilidade:</strong> Capacidade de suportar um número crescente de acessos.</li>
+                <li><strong>Segurança:</strong> Proteção dos dados e rotas autenticadas.</li>
+                <li><strong>Testabilidade:</strong> Facilidade de aplicar testes unitários e de integração.</li>
+            </ul>
+        </article>
+
+    </div>
+</div>
+
+<!-- Shader Prism em ES Modules via CDN OGL -->
+<script type="module">
+    import { Renderer, Program, Mesh, Triangle } from 'https://cdn.jsdelivr.net/npm/ogl@0.0.116/+esm';
+
+    const container = document.getElementById('prism-container');
+
+    const H = 3.5;
+    const BW = 5.5;
+    const BASE_HALF = BW * 0.5;
+    const GLOW = 1.0;
+    const NOISE = 0.5;
+    const offX = 0;
+    const offY = 0;
+    const SAT = 1.5;
+    const SCALE = 3.6;
+    const HUE = 0;
+    const CFREQ = 1.0;
+    const BLOOM = 1.0;
+    const TS = 0.5;
+
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const renderer = new Renderer({
+      dpr,
+      alpha: true,
+      antialias: false
+    });
+    const gl = renderer.gl;
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+    gl.disable(gl.BLEND);
+
+    Object.assign(gl.canvas.style, {
+      position: 'absolute',
+      inset: '0',
+      width: '100%',
+      height: '100%',
+      display: 'block'
+    });
+    container.appendChild(gl.canvas);
+
+    const vertex = /* glsl */ `
+      attribute vec2 position;
+      void main() {
+        gl_Position = vec4(position, 0.0, 1.0);
+      }
+    `;
+
+    const fragment = /* glsl */ `
+      precision highp float;
+
+      uniform vec2  iResolution;
+      uniform float iTime;
+
+      uniform float uHeight;
+      uniform float uBaseHalf;
+      uniform mat3  uRot;
+      uniform int   uUseBaseWobble;
+      uniform float uGlow;
+      uniform vec2  uOffsetPx;
+      uniform float uNoise;
+      uniform float uSaturation;
+      uniform float uScale;
+      uniform float uHueShift;
+      uniform float uColorFreq;
+      uniform float uBloom;
+      uniform float uCenterShift;
+      uniform float uInvBaseHalf;
+      uniform float uInvHeight;
+      uniform float uMinAxis;
+      uniform float uPxScale;
+      uniform float uTimeScale;
+
+      vec4 tanh4(vec4 x){
+        vec4 e2x = exp(2.0*x);
+        return (e2x - 1.0) / (e2x + 1.0);
+      }
+
+      float rand(vec2 co){
+        return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453123);
+      }
+
+      float sdOctaAnisoInv(vec3 p){
+        vec3 q = vec3(abs(p.x) * uInvBaseHalf, abs(p.y) * uInvHeight, abs(p.z) * uInvBaseHalf);
+        float m = q.x + q.y + q.z - 1.0;
+        return m * uMinAxis * 0.5773502691896258;
+      }
+
+      float sdPyramidUpInv(vec3 p){
+        float oct = sdOctaAnisoInv(p);
+        float halfSpace = -p.y;
+        return max(oct, halfSpace);
+      }
+
+      mat3 hueRotation(float a){
+        float c = cos(a), s = sin(a);
+        mat3 W = mat3(
+          0.299, 0.587, 0.114,
+          0.299, 0.587, 0.114,
+          0.299, 0.587, 0.114
+        );
+        mat3 U = mat3(
+           0.701, -0.587, -0.114,
+          -0.299,  0.413, -0.114,
+          -0.300, -0.588,  0.886
+        );
+        mat3 V = mat3(
+           0.168, -0.331,  0.500,
+           0.328,  0.035, -0.500,
+          -0.497,  0.296,  0.201
+        );
+        return W + U * c + V * s;
+      }
+
+      void main(){
+        vec2 f = (gl_FragCoord.xy - 0.5 * iResolution.xy - uOffsetPx) * uPxScale;
+
+        float z = 5.0;
+        float d = 0.0;
+
+        vec3 p;
+        vec4 o = vec4(0.0);
+
+        float centerShift = uCenterShift;
+        float cf = uColorFreq;
+
+        mat2 wob = mat2(1.0);
+        if (uUseBaseWobble == 1) {
+          float t = iTime * uTimeScale;
+          float c0 = cos(t + 0.0);
+          float c1 = cos(t + 33.0);
+          float c2 = cos(t + 11.0);
+          wob = mat2(c0, c1, c2, c0);
+        }
+
+        const int STEPS = 100;
+        for (int i = 0; i < STEPS; i++) {
+          p = vec3(f, z);
+          p.xz = p.xz * wob;
+          p = uRot * p;
+          vec3 q = p;
+          q.y += centerShift;
+          d = 0.1 + 0.2 * abs(sdPyramidUpInv(q));
+          z -= d;
+          o += (sin((p.y + z) * cf + vec4(0.0, 1.0, 2.0, 3.0)) + 1.0) / d;
+        }
+
+        o = tanh4(o * o * (uGlow * uBloom) / 1e5);
+
+        vec3 col = o.rgb;
+        float n = rand(gl_FragCoord.xy + vec2(iTime));
+        col += (n - 0.5) * uNoise;
+        col = clamp(col, 0.0, 1.0);
+
+        float L = dot(col, vec3(0.2126, 0.7152, 0.0722));
+        col = clamp(mix(vec3(L), col, uSaturation), 0.0, 1.0);
+
+        if(abs(uHueShift) > 0.0001){
+          col = clamp(hueRotation(uHueShift) * col, 0.0, 1.0);
+        }
+
+        gl_FragColor = vec4(col, o.a);
+      }
+    `;
+
+    const geometry = new Triangle(gl);
+    const iResBuf = new Float32Array(2);
+    const offsetPxBuf = new Float32Array(2);
+    const rotBuf = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+
+    const program = new Program(gl, {
+      vertex,
+      fragment,
+      uniforms: {
+        iResolution: { value: iResBuf },
+        iTime: { value: 0 },
+        uHeight: { value: H },
+        uBaseHalf: { value: BASE_HALF },
+        uUseBaseWobble: { value: 1 },
+        uRot: { value: rotBuf },
+        uGlow: { value: GLOW },
+        uOffsetPx: { value: offsetPxBuf },
+        uNoise: { value: NOISE },
+        uSaturation: { value: SAT },
+        uScale: { value: SCALE },
+        uHueShift: { value: HUE },
+        uColorFreq: { value: CFREQ },
+        uBloom: { value: BLOOM },
+        uCenterShift: { value: H * 0.25 },
+        uInvBaseHalf: { value: 1 / BASE_HALF },
+        uInvHeight: { value: 1 / H },
+        uMinAxis: { value: Math.min(BASE_HALF, H) },
+        uPxScale: { value: 1 / ((gl.drawingBufferHeight || 1) * 0.1 * SCALE) },
+        uTimeScale: { value: TS }
+      }
+    });
+
+    const mesh = new Mesh(gl, { geometry, program });
+
+    function resize() {
+      const w = container.clientWidth || 1;
+      const h = container.clientHeight || 1;
+      renderer.setSize(w, h);
+      iResBuf[0] = gl.drawingBufferWidth;
+      iResBuf[1] = gl.drawingBufferHeight;
+      offsetPxBuf[0] = offX * dpr;
+      offsetPxBuf[1] = offY * dpr;
+      program.uniforms.uPxScale.value = 1 / ((gl.drawingBufferHeight || 1) * 0.1 * SCALE);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    const t0 = performance.now();
+    function animate(t) {
+      requestAnimationFrame(animate);
+      program.uniforms.iTime.value = (t - t0) * 0.001;
+      renderer.render({ scene: mesh });
+    }
+    requestAnimationFrame(animate);
+</script>
+</body>
+</html>

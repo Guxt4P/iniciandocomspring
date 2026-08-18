@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudos - Princípios SOLID</title>
+
+    <style>
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+          width: 100vw;
+          min-height: 100vh;
+          background-color: #050508;
+          color: #ffffff;
+          overflow-x: hidden;
+        }
+
+        #canvas-container {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 0;
+          pointer-events: auto;
+        }
+
+        .wrapper {
+          position: relative;
+          z-index: 1;
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 40px 20px 80px;
+          pointer-events: none;
+        }
+
+        .interactive-element {
+          pointer-events: auto;
+        }
+
+        header {
+          text-align: center;
+          margin-bottom: 50px;
+        }
+
+        .badge {
+          display: inline-block;
+          padding: 6px 16px;
+          background: rgba(233, 71, 245, 0.15);
+          border: 1px solid rgba(233, 71, 245, 0.4);
+          border-radius: 20px;
+          font-size: 13px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+          margin-bottom: 16px;
+          color: #e947f5;
+        }
+
+        h1 {
+          font-size: 38px;
+          font-weight: 800;
+          margin-bottom: 12px;
+          letter-spacing: -1px;
+        }
+
+        p.subtitle {
+          color: rgba(255, 255, 255, 0.7);
+          font-size: 18px;
+        }
+
+        .nav-links {
+          display: flex;
+          justify-content: center;
+          gap: 12px;
+          margin-top: 24px;
+          flex-wrap: wrap;
+        }
+
+        .nav-btn {
+          padding: 8px 16px;
+          background: rgba(255, 255, 255, 0.1);
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          border-radius: 12px;
+          color: #fff;
+          text-decoration: none;
+          font-size: 14px;
+          font-weight: 500;
+          transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+          background: rgba(233, 71, 245, 0.2);
+          border-color: #e947f5;
+          color: #e947f5;
+        }
+
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+          gap: 24px;
+          margin-top: 30px;
+        }
+
+        .card {
+          background: rgba(10, 15, 30, 0.65);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border-radius: 20px;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          padding: 28px;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+          transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card:hover {
+          transform: translateY(-4px);
+          border-color: rgba(233, 71, 245, 0.5);
+        }
+
+        .card-letter {
+          font-size: 32px;
+          font-weight: 900;
+          color: #e947f5;
+          margin-bottom: 4px;
+        }
+
+        .card h2 {
+          font-size: 20px;
+          margin-bottom: 12px;
+        }
+
+        .card p {
+          color: rgba(255, 255, 255, 0.85);
+          font-size: 14px;
+          line-height: 1.6;
+          margin-bottom: 16px;
+        }
+
+        ul.explain-list {
+          list-style: none;
+          margin-bottom: 16px;
+        }
+
+        ul.explain-list li {
+          font-size: 13px;
+          color: rgba(255, 255, 255, 0.85);
+          margin-bottom: 8px;
+          padding-left: 18px;
+          position: relative;
+        }
+
+        ul.explain-list li::before {
+          content: "•";
+          color: #e947f5;
+          position: absolute;
+          left: 0;
+          font-weight: bold;
+        }
+
+        pre {
+          background: rgba(0, 0, 0, 0.7);
+          padding: 14px;
+          border-radius: 10px;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          overflow-x: auto;
+          font-family: "Fira Code", Consolas, monospace;
+          font-size: 12px;
+          color: #e2e8f0;
+          line-height: 1.5;
+        }
+
+        code .kw { color: #ff79c6; }
+        code .ann { color: #f1fa8c; }
+        code .str { color: #50fa7b; }
+        code .com { color: #6272a4; }
+
+        /* Seção do Vídeo Recomendado */
+        .video-section {
+          margin-top: 60px;
+          background: rgba(10, 15, 30, 0.7);
+          backdrop-filter: blur(16px);
+          border-radius: 24px;
+          border: 1px solid rgba(233, 71, 245, 0.3);
+          padding: 32px;
+          text-align: center;
+        }
+
+        .video-container {
+          position: relative;
+          padding-bottom: 56.25%;
+          height: 0;
+          overflow: hidden;
+          max-width: 100%;
+          border-radius: 16px;
+          margin-top: 20px;
+        }
+
+        .video-container iframe {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          border: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Background WebGL FloatingLines -->
+<div id="canvas-container"></div>
+
+<!-- Wrapper de Conteúdo -->
+<div class="wrapper">
+    <header class="interactive-element">
+        <span class="badge">Boas Práticas de Engenharia</span>
+        <h1>O que é SOLID?</h1>
+        <p class="subtitle">Guia completo com os 5 princípios da orientação a objetos no Java e Spring Boot</p>
+
+        <nav class="nav-links">
+            <a href="/home.html" class="nav-btn">← Voltar para Home</a>
+            <a href="#s" class="nav-btn">SRP</a>
+            <a href="#o" class="nav-btn">OCP</a>
+            <a href="#l" class="nav-btn">LSP</a>
+            <a href="#i" class="nav-btn">ISP</a>
+            <a href="#d" class="nav-btn">DIP</a>
+            <a href="#video" class="nav-btn">Vídeo Recomendado</a>
+        </nav>
+    </header>
+
+    <div class="grid interactive-element">
+
+        <!-- Single Responsibility Principle -->
+        <article id="s" class="card">
+            <div class="card-letter">S</div>
+            <h2>Single Responsibility Principle</h2>
+            <p><strong>Princípio da Responsabilidade Única:</strong> Uma classe deve ter um, e apenas um, motivo para mudar.</p>
+            <ul class="explain-list">
+                <li><strong>Anologia do Robô:</strong> Um robô não deve ser ao mesmo tempo jardineiro, pintor e cozinheiro. Cada função deve ter sua própria entidade especializada.</li>
+                <li><strong>No seu Projeto:</strong> Separamos o <code>HelloWorldController</code> (responsável pelas rotas HTTP) do <code>HelloWorldService</code> (regras de negócio).</li>
+            </ul>
+            <pre><code><span class="ann">@Service</span>
+<span class="kw">public class</span> HelloWorldService {
+    <span class="kw">public</span> String helloWorld(String nome) {
+        <span class="kw">return</span> <span class="str">"Hello World"</span> + nome;
+    }
+}</code></pre>
+        </article>
+
+        <!-- Open/Closed Principle -->
+        <article id="o" class="card">
+            <div class="card-letter">O</div>
+            <h2>Open/Closed Principle</h2>
+            <p><strong>Princípio Aberto/Fechado:</strong> Entidades devem estar abertas para extensão, mas fechadas para modificação.</p>
+            <ul class="explain-list">
+                <li><strong>Analogia do Plugin:</strong> Como as extensões de um navegador. Você adiciona novas funções sem precisar modificar o código original do sistema.</li>
+                <li><strong>No seu Projeto:</strong> Evitar encher o controller de vários <code>if/else</code> para cada novo tipo de autenticação. Crie novas estratégias sem alterar o código existente.</li>
+            </ul>
+            <pre><code><span class="kw">public interface</span> AutenticacaoStrategy {
+    <span class="kw">boolean</span> autenticar(User user);
+}
+<span class="com">// Adiciona novas formas de login sem mexer no Controller existente</span></code></pre>
+        </article>
+
+        <!-- Liskov Substitution Principle -->
+        <article id="l" class="card">
+            <div class="card-letter">L</div>
+            <h2>Liskov Substitution Principle</h2>
+            <p><strong>Princípio da Substituição de Liskov:</strong> Subclasses devem conseguir substituir suas classes pai sem quebrar a aplicação.</p>
+            <ul class="explain-list">
+                <li><strong>Exemplo Clássico:</strong> Se a classe Pai é <code>Ave</code> com métodos <code>bicar()</code> e <code>voar()</code>, criar uma subclasse <code>Pinguim</code> vai lançar um erro ao tentar chamar <code>voar()</code>.</li>
+                <li><strong>Regra:</strong> A subclasse não deve quebrar nem alterar o comportamento esperado da classe pai.</li>
+            </ul>
+        </article>
+
+        <!-- Interface Segregation Principle -->
+        <article id="i" class="card">
+            <div class="card-letter">I</div>
+            <h2>Interface Segregation Principle</h2>
+            <p><strong>Princípio da Segregação de Interfaces:</strong> Classes não devem ser forçadas a depender de métodos que não utilizam.</p>
+            <ul class="explain-list">
+                <li><strong>Solução:</strong> É muito melhor criar interfaces pequenas e focadas do que uma interface "gigante" obrigando classes a implementar rotinas vazias.</li>
+            </ul>
+        </article>
+
+        <!-- Dependency Inversion Principle -->
+        <article id="d" class="card">
+            <div class="card-letter">D</div>
+            <h2>Dependency Inversion Principle</h2>
+            <p><strong>Princípio da Inversão de Dependência:</strong> Módulos de alto nível não devem depender de módulos de baixo nível. Ambos devem depender de abstrações.</p>
+            <ul class="explain-list">
+                <li><strong>No Spring Boot:</strong> A anotação <code>@Autowired</code> implementa esse princípio diretamente! Em vez de instanciar diretamente com <code>new HelloWorldService()</code>, você injeta a dependência gerenciada pelo Spring.</li>
+            </ul>
+            <pre><code><span class="ann">@Autowired</span>
+<span class="kw">private</span> HelloWorldService helloWorldService;</code></pre>
+        </article>
+
+    </div>
+
+    <!-- SEÇÃO VÍDEO RECOMENDADO -->
+    <section id="video" class="video-section interactive-element">
+        <span class="badge">Material Complementar</span>
+        <h2>Vídeo Recomendado: SOLID em Ilustrações</h2>
+        <p>Aprenda visualmente o conceito dos 5 princípios com a explicação didática do Filipe Deschamps:</p>
+
+        <div class="video-container">
+            <iframe src="https://www.youtube.com/embed/6SfrO3D4dHM" title="SOLID fica FÁCIL com Essas Ilustrações - Filipe Deschamps" allowfullscreen></iframe>
+        </div>
+    </section>
+</div>
+
+<!-- Import do Three.js em ES Modules -->
+<script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    const vertexShader = `
+      precision highp float;
+      void main() {
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const fragmentShader = `
+      precision highp float;
+
+      uniform float iTime;
+      uniform vec3  iResolution;
+      uniform float animationSpeed;
+
+      uniform bool enableTop;
+      uniform bool enableMiddle;
+      uniform bool enableBottom;
+
+      uniform int topLineCount;
+      uniform int middleLineCount;
+      uniform int bottomLineCount;
+
+      uniform float topLineDistance;
+      uniform float middleLineDistance;
+      uniform float bottomLineDistance;
+
+      uniform vec3 topWavePosition;
+      uniform vec3 middleWavePosition;
+      uniform vec3 bottomWavePosition;
+
+      uniform vec2 iMouse;
+      uniform bool interactive;
+      uniform float bendRadius;
+      uniform float bendStrength;
+      uniform float bendInfluence;
+
+      const vec3 BLACK = vec3(0.0);
+      const vec3 PINK  = vec3(233.0, 71.0, 245.0) / 255.0;
+      const vec3 BLUE  = vec3(47.0,  75.0, 162.0) / 255.0;
+
+      mat2 rotate(float r) {
+        return mat2(cos(r), sin(r), -sin(r), cos(r));
+      }
+
+      vec3 background_color(vec2 uv) {
+        vec3 col = vec3(0.0);
+        float y = sin(uv.x - 0.2) * 0.3 - 0.1;
+        float m = uv.y - y;
+        col += mix(BLUE, BLACK, smoothstep(0.0, 1.0, abs(m)));
+        col += mix(PINK, BLACK, smoothstep(0.0, 1.0, abs(m - 0.8)));
+        return col * 0.5;
+      }
+
+      float wave(vec2 uv, float offset, vec2 screenUv, vec2 mouseUv, bool shouldBend) {
+        float time = iTime * animationSpeed;
+        float x_offset   = offset;
+        float x_movement = time * 0.1;
+        float amp        = sin(offset + time * 0.2) * 0.3;
+        float y          = sin(uv.x + x_offset + x_movement) * amp;
+
+        if (shouldBend) {
+          vec2 d = screenUv - mouseUv;
+          float influence = exp(-dot(d, d) * bendRadius);
+          float bendOffset = (mouseUv.y - screenUv.y) * influence * bendStrength * bendInfluence;
+          y += bendOffset;
+        }
+
+        float m = uv.y - y;
+        return 0.0175 / max(abs(m) + 0.01, 1e-3) + 0.01;
+      }
+
+      void main() {
+        vec2 baseUv = (2.0 * gl_FragCoord.xy - iResolution.xy) / iResolution.y;
+        baseUv.y *= -1.0;
+
+        vec3 b = background_color(baseUv);
+        vec3 col = vec3(0.0);
+
+        vec2 mouseUv = (2.0 * iMouse - iResolution.xy) / iResolution.y;
+        mouseUv.y *= -1.0;
+
+        if (enableBottom) {
+          for (int i = 0; i < 20; ++i) {
+            if (i >= bottomLineCount) break;
+            float fi = float(i);
+            float angle = bottomWavePosition.z * log(length(baseUv) + 1.0);
+            vec2 ruv = baseUv * rotate(angle);
+            col += b * wave(
+              ruv + vec2(bottomLineDistance * fi + bottomWavePosition.x, bottomWavePosition.y),
+              1.5 + 0.2 * fi,
+              baseUv,
+              mouseUv,
+              interactive
+            ) * 0.2;
+          }
+        }
+
+        if (enableMiddle) {
+          for (int i = 0; i < 20; ++i) {
+            if (i >= middleLineCount) break;
+            float fi = float(i);
+            float angle = middleWavePosition.z * log(length(baseUv) + 1.0);
+            vec2 ruv = baseUv * rotate(angle);
+            col += b * wave(
+              ruv + vec2(middleLineDistance * fi + middleWavePosition.x, middleWavePosition.y),
+              2.0 + 0.15 * fi,
+              baseUv,
+              mouseUv,
+              interactive
+            );
+          }
+        }
+
+        if (enableTop) {
+          for (int i = 0; i < 20; ++i) {
+            if (i >= topLineCount) break;
+            float fi = float(i);
+            float angle = topWavePosition.z * log(length(baseUv) + 1.0);
+            vec2 ruv = baseUv * rotate(angle);
+            ruv.x *= -1.0;
+            col += b * wave(
+              ruv + vec2(topLineDistance * fi + topWavePosition.x, topWavePosition.y),
+              1.0 + 0.2 * fi,
+              baseUv,
+              mouseUv,
+              interactive
+            ) * 0.1;
+          }
+        }
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    camera.position.z = 1;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    container.appendChild(renderer.domElement);
+
+    const uniforms = {
+      iTime: { value: 0 },
+      iResolution: { value: new THREE.Vector3(1, 1, 1) },
+      animationSpeed: { value: 1.0 },
+
+      enableTop: { value: true },
+      enableMiddle: { value: true },
+      enableBottom: { value: true },
+
+      topLineCount: { value: 10 },
+      middleLineCount: { value: 15 },
+      bottomLineCount: { value: 20 },
+
+      topLineDistance: { value: 0.08 },
+      middleLineDistance: { value: 0.06 },
+      bottomLineDistance: { value: 0.04 },
+
+      topWavePosition: { value: new THREE.Vector3(10.0, 0.5, -0.4) },
+      middleWavePosition: { value: new THREE.Vector3(5.0, 0.0, 0.2) },
+      bottomWavePosition: { value: new THREE.Vector3(2.0, -0.7, -1.0) },
+
+      iMouse: { value: new THREE.Vector2(-1000, -1000) },
+      interactive: { value: true },
+      bendRadius: { value: 5.0 },
+      bendStrength: { value: -0.5 },
+      bendInfluence: { value: 0.0 }
+    };
+
+    const material = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader
+    });
+
+    const geometry = new THREE.PlaneGeometry(2, 2);
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+
+    const clock = new THREE.Clock();
+    let targetMouse = new THREE.Vector2(-1000, -1000);
+    let targetInfluence = 0.0;
+
+    function setSize() {
+      const width = container.clientWidth || 1;
+      const height = container.clientHeight || 1;
+      renderer.setSize(width, height, false);
+      uniforms.iResolution.value.set(renderer.domElement.width, renderer.domElement.height, 1);
+    }
+
+    window.addEventListener('resize', setSize);
+    setSize();
+
+    window.addEventListener('pointermove', (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const dpr = renderer.getPixelRatio();
+      targetMouse.set(x * dpr, (rect.height - y) * dpr);
+      targetInfluence = 1.0;
+    });
+
+    window.addEventListener('pointerleave', () => {
+      targetInfluence = 0.0;
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      uniforms.iTime.value = clock.getElapsedTime();
+
+      uniforms.iMouse.value.lerp(targetMouse, 0.05);
+      uniforms.bendInfluence.value += (targetInfluence - uniforms.bendInfluence.value) * 0.05;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+</script>
+</body>
+</html>
